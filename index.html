@@ -39,5 +39,26 @@
       data-cf-beacon='{"token": "92dbbf4b8390448db3e3a8a328dda5c4"}'
     ></script>
     <!-- End Cloudflare Web Analytics -->
+    <script>
+      // Reports page views to the site owner: page, referrer, rough location and device. No cookies.
+      (function () {
+        if (navigator.webdriver) return;
+        var last, from = document.referrer;
+        function report() {
+          var path = location.pathname + location.search;
+          if (path === last) return;
+          last = path;
+          fetch('https://site-visits.vanshjain05.workers.dev/visit', {
+            method: 'POST', keepalive: true, credentials: 'omit',
+            body: JSON.stringify({ path: path, referrer: from })
+          }).catch(function () {});
+          from = location.href;
+        }
+        var push = history.pushState;
+        history.pushState = function () { push.apply(this, arguments); report(); };
+        addEventListener('popstate', report);
+        report();
+      })();
+    </script>
   </body>
 </html>
